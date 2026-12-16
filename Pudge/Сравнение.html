@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Пудж в Blender • Как меняется блик</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#0a1626;background:white;font:clamp(16px,1.8vw,48px)/1.32 "Segoe UI",Arial,sans-serif;min-height:100vh;display:flex;flex-direction:column;justify-content:center}
+nav,footer{display:flex;justify-content:center;align-items:center;gap:2vw;text-align:center;margin:3vh 0}
+button{color:#303e50;background:white;font:inherit;border:none;border-bottom:3px solid transparent;padding:.25em .4em;cursor:pointer}
+button[aria-pressed=true]{color:#8b350b;border-color:#8b350b;font-weight:600}
+main{width:100%;margin:1vh 0;display:grid;grid-template-columns:repeat(3,1fr);gap:1.3vw;padding:1vw 1.6vw;background:white}
+figure{margin:0;text-align:center;min-width:0;cursor:zoom-in}
+img{display:block;width:100%;height:auto}
+figcaption{font-size:2.22vw;font-weight:600;letter-spacing:-.03em;padding:.52em 0 .18em}
+p{text-align:center;color:#142134;margin:2.4vh auto 1vh;max-width:90%}
+footer{font-size:.77em;color:#303e50}
+.zoom main{display:block;margin:0;padding:0}
+.zoom img{height:74vh;object-fit:contain}
+.zoom figcaption{font-size:1.75vw}
+.zoom p{display:none}
+.zoom figure{cursor:zoom-out}
+.zoom nav,.zoom footer{margin:1vh auto}
+@media (max-aspect-ratio:1/1){main{grid-template-columns:1fr}figure{max-width:90vw;margin:auto}figcaption,.zoom figcaption{font-size:1em}nav{flex-wrap:wrap}}
+</style>
+<nav><button>Пудж</button><button>Орнамент</button><button>Манжета</button><button>Браслет</button></nav>
+<main></main>
+<p></p>
+<footer>1–4 &nbsp; Ракурс　 ·　 ← → &nbsp; Кадр　 ·　 Щелчок &nbsp; Увеличить　 ·　 Esc &nbsp; Сравнить три кадра</footer>
+<script>
+const grid=document.querySelector('main'),nav=[...document.querySelectorAll('button')]
+const labels=['Изотропия','Анизотропия','Поворот осей на 90°']
+const note=['На обеих руках меняются только сила анизотропии и ориентация осей материала.','Следите за центром узора. Блик вытягивается и поворачивается, а завитки остаются на месте.','На изогнутой манжете светлая полоса слегка изгибается вместе с поверхностью.','Рельеф разбивает светлую полосу на несколько участков.']
+let view=0, focusIndex=-1
+function show(v,focus=-1){
+ view=v; focusIndex=focus
+ grid.replaceChildren()
+ document.body.classList.toggle('zoom',focus>=0)
+ nav.forEach((b,j)=>b.setAttribute('aria-pressed',j===v))
+ for(let i=0;i<3;i++){
+ if(focus>=0 && focus!==i)continue
+ const f=document.createElement('figure'),im=new Image(),cap=document.createElement('figcaption')
+ im.src='PNG/'+String(v*3+i+1).padStart(2,'0')+'-'+['pudge','pattern','cuff','relief'][v]+'-'+['iso','aniso','rot90'][i]+'.png'
+ im.alt=nav[v].textContent+' • '+labels[i]
+ cap.textContent=labels[i]
+ f.append(im,cap)
+ f.onclick=()=>show(v,focus<0?i:-1)
+ grid.append(f)
+ }
+ document.querySelector('p').textContent=note[v]
+}
+nav.forEach((b,i)=>b.onclick=()=>show(i))
+onkeydown=e=>{
+ if(/^[1234]$/.test(e.key))show(+e.key-1)
+ if(e.key==='Escape')show(view)
+ if(e.key==='ArrowRight')show(view,(focusIndex+1)%3)
+ if(e.key==='ArrowLeft')show(view,focusIndex<0?2:(focusIndex+2)%3)
+}
+show(0,1)
+</script></html>
